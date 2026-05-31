@@ -27,7 +27,6 @@
 * **Core Switch (L3):** Collapsed Core architecture handling SVI Inter-VLAN, DHCP, and Extended ACLs.
 * **Access Switch (L2):** VLAN access ports and Uplink Trunking.
 
----
 
 ## IP Addressing & VLAN Scheme
 
