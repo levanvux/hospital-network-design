@@ -14,7 +14,7 @@
 * **Granular Security:** Applied Extended ACLs to strictly isolate Public Guest WiFi and DMZ servers from the core hospital database.
 * **Automated Services:** Configured centralized DHCP Pools for end-user devices, CCTV, and Access Points.
 
-## 🧭 Core Configuration Matrix
+## Core Configuration Matrix
 
 ### Headquarter (HQ)
 * **Router Gateway:** Dual-Peer IPsec VPN, NAT Overload (with NAT Bypass via ACL), and OSPF.
