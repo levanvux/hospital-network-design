@@ -1,41 +1,53 @@
 # Network Design For SmartCare - An Enterprise Hospital System
-
+## Network Topology
 ![Logical Topology](logical-topology.png)
 
-## Overview
-- 2 sites: Headquarter & Branch
-- Headquarter roles: medical examination, patient data storage and providing web server for external uses.
-- Branch: online examination, online training and connectivity to headquarter.
-- Both have CCTV system, WiFi access for internal uses and separated WiFi public for guests.
-- 2 sites communicate through a secure VPN tunnel.
+## Structural Overviews
+* **Headquarter (Thu Duc):** Implements a 3-tier hierarchical network design (Core - Distribution - Access) distributed across a 3-story building.
+* **Branch (District 3):** Implements a cost-effective Collapsed Core network design for single-floor medical operations.
 
-## Configuration
-- At Headquarter:
-  -  Router Gateway: IPSec VPN with Branch, NAT Overload, OSPF with internal devices
-  -  Core Switch Layer 3: Backbone, Trunking, OSPF
-  -  Distribution Switch Layer 3: Inter-VLAN Routing, HSRP, Extended ACL, OSPF
-  -  Access Swtich Layer: providing ports for end users
-- At Branch:
-  - Router Gateway: IPSec VPN with Branch, NAT Overload
-  - Core Switch Layer 3: Backbone, Inter-VLAN Routing, Extended ACL
-  - Access Swtich Layer: providing ports for end users
+## Tech Stack & Key Features
 
- ## IP addresses 
- *For maintainable and scalable network administration, subnet 10.10.0.0/16 is assigned to Headquater, subnet 10.20.0.0/16 is assigned to Branch site.*
- 
-| Site | VLAN | Network | Subnet Mask | Gateway | Use Case |
-|---|---|---|---|---|---|
-| Headquarter | 10 | 10.10.10.0 | 255.255.255.0 | 10.10.10.1 | IT Administration |
-| Headquarter | 20 | 10.10.20.0 | 255.255.255.0 | 10.10.20.1 | Office Staff |
-| Headquarter | 30 | 10.10.30.0 | 255.255.255.0 | 10.10.30.1 | Medical Examination & Medical Devices |
-| Headquarter | 40 | 10.10.40.0 | 255.255.255.0 | 10.10.40.1 | CCTV System |
-| Headquarter | 50 | 10.10.50.0 | 255.255.255.0 | 10.10.50.1 | Datacenter |
-| Headquarter | 70 | 10.10.70.0 | 255.255.255.0 | 10.10.70.1 | Private Staff WiFi |
-| Headquarter | 80 | 10.10.80.0 | 255.255.255.0 | 10.10.80.1 | Public Guest WiFi |
-| Headquarter | 120 | 10.10.120.0 | 255.255.255.0 | 10.10.120.1 | DMZ |
-| Branch | 10 | 10.20.10.0 | 255.255.255.0 | 10.20.10.1 | IT Administration |
-| Branch | 20 | 10.20.20.0 | 255.255.255.0 | 10.20.20.1 | Office Staff |
-| Branch | 30 | 10.20.30.0 | 255.255.255.0 | 10.20.30.1 | Medical Examination & Training |
-| Branch | 40 | 10.20.40.0 | 255.255.255.0 | 10.20.40.1 | CCTV System |
-| Branch | 70 | 10.20.70.0 | 255.255.255.0 | 10.20.70.1 | Private Staff WiFi |
-| Branch | 80 | 10.20.80.0 | 255.255.255.0 | 10.20.80.1 | Public Guest WiFi |
+* **High Availability (HA):** Configured HSRP (Active/Standby) on Distribution Switches and dynamic routing via OSPFv2 (Area 0) for sub-3s failure recovery.
+* **Secure Connectivity:** Established IPsec Site-to-Site VPN tunnel between Headquarter and Branch to safeguard patient data (HIS/PACS) over the Internet.
+* **Network Segmentation:** Implemented VLANs and 802.1Q Trunking to isolate traffic domains.
+* **Granular Security:** Applied Extended ACLs to strictly isolate Public Guest WiFi and DMZ servers from the core hospital database.
+* **Automated Services:** Configured centralized DHCP Pools for end-user devices, CCTV, and Access Points.
+
+## 🧭 Core Configuration Matrix
+
+### Headquarter (HQ)
+* **Router Gateway:** Dual-Peer IPsec VPN, NAT Overload (with NAT Bypass via ACL), and OSPF.
+* **Core Switch (L3):** Routed Ports (`no switchport`), Point-to-Point `/30` links, and OSPF backbone.
+* **Distribution Switch (L3):** SVI Inter-VLAN Routing, HSRP, Extended ACLs, and DHCP Server.
+* **Access Switch (L2):** VLAN access ports and `802.1Q` Uplink Trunking.
+
+### Branch (BR)
+* **Router Gateway:** IPsec VPN, NAT Overload, and Static Routing.
+* **Core Switch (L3):** Collapsed Core architecture handling SVI Inter-VLAN, DHCP, and Extended ACLs.
+* **Access Switch (L2):** VLAN access ports and Uplink Trunking.
+
+---
+
+## IP Addressing & VLAN Scheme
+
+* **HQ Subnet:** `10.10.0.0/16`
+* **Branch Subnet:** `10.20.0.0/16`
+
+| Site | VLAN | Subnet | Gateway | Description |
+| :--- | :---: | :--- | :--- | :--- |
+| **Headquarter** | `10` | `10.10.10.0/24` | `10.10.10.1` | IT Administration |
+| | `20` | `10.10.20.0/24` | `10.10.20.1` | Office Staff |
+| | `30` | `10.10.30.0/24` | `10.10.30.1` | Medical Devices & Examination |
+| | `40` | `10.10.40.0/24` | `10.10.40.1` | CCTV Security System |
+| | `50` | `10.10.50.0/24` | `10.10.50.1` | Internal Data Center |
+| | `70` | `10.10.70.0/24` | `10.10.70.1` | Private Staff WiFi |
+| | `80` | `10.10.80.0/24` | `10.10.80.1` | Public Guest WiFi (Isolated) |
+| | `120`| `10.10.120.0/24`| `10.10.120.1`| DMZ (Public Web Server) |
+| **Branch** | `10` | `10.20.10.0/24` | `10.20.10.1` | IT Administration |
+| | `20` | `10.20.20.0/24` | `10.20.20.1` | Office Staff |
+| | `30` | `10.20.30.0/24` | `10.20.30.1` | Online Medical Training |
+| | `40` | `10.20.40.0/24` | `10.20.40.1` | CCTV Security System |
+| | `70` | `10.20.70.0/24` | `10.20.70.1` | Private Staff WiFi |
+| | `80` | `10.20.80.0/24` | `10.20.80.1` | Public Guest WiFi (Isolated) |
+
